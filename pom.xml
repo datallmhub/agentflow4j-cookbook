@@ -45,10 +45,10 @@
         <spring-ai.version>1.0.9</spring-ai.version>
         <!-- MCP SDK ahead of the Spring AI BOM: 1.0.1 fixes a wildcard CORS advisory. -->
         <mcp.version>1.0.1</mcp.version>
-        <!-- Jackson ahead of the Boot BOM: 2.21.5 patches three advisories. -->
-        <jackson-bom.version>2.21.5</jackson-bom.version>
-        <!-- Jackson 3 comes in with the MCP SDK; 3.1.6 is patched. -->
-        <jackson3-bom.version>3.1.6</jackson3-bom.version>
+        <!-- Jackson ahead of the Boot BOM: 2.21.9 carries the security fixes published since 2.21.5. -->
+        <jackson-bom.version>2.21.9</jackson-bom.version>
+        <!-- Jackson 3 comes in with the MCP SDK; 3.1.9 is patched. -->
+        <jackson3-bom.version>3.1.9</jackson3-bom.version>
         <log4j2.version>2.25.5</log4j2.version>
     </properties>
 

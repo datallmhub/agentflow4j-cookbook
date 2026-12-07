@@ -1,0 +1,60 @@
+name: build
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  recipes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ['17', '21']
+    env:
+      OLLAMA_HOST: http://127.0.0.1:1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+      - name: Build every recipe
+        run: mvn -B -DskipTests install
+      - name: Run self-contained recipes in stub mode
+        shell: bash
+        run: |
+          # Recipe 11 selects its local stub only when this key is absent, not empty.
+          unset OPENHANDS_API_KEY
+          modules=$(python3 - <<'PYMODULES'
+          import xml.etree.ElementTree as ET
+          ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+          modules = [node.text.strip() for node in ET.parse("pom.xml").findall("m:modules/m:module", ns) if node.text]
+          if not modules:
+              raise SystemExit("No recipe modules found in pom.xml")
+          print("\n".join(modules))
+          PYMODULES
+          )
+          while IFS= read -r module; do
+            # Recipe 03 calls the public Hacker News API even without Ollama.
+            # It is compiled by the reactor build, but external-service availability
+            # must not decide whether these self-contained smoke runs pass.
+            if [[ "$module" == "03-web-research-agent" ]]; then
+              echo "Compile-only: $module (requires Hacker News)"
+              continue
+            fi
+            echo "::group::Run $module"
+            timeout 120s mvn -B -pl "$module" exec:java
+            echo "::endgroup::"
+          done <<< "$modules"

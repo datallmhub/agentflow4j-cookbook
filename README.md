@@ -1,5 +1,6 @@
 # AF4J Cookbook — multi-agent LLM workflow examples in Java
 
+[![build](https://github.com/datallmhub/agentflow4j-cookbook/actions/workflows/build.yml/badge.svg)](https://github.com/datallmhub/agentflow4j-cookbook/actions/workflows/build.yml)
 [![Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Java 17+](https://img.shields.io/badge/java-17%2B-orange.svg)](https://adoptium.net/)
 [![AF4J 1.0.1](https://img.shields.io/badge/agentflow4j-1.0.1-green.svg)](https://github.com/datallmhub/agentflow4j)

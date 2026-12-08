@@ -160,6 +160,8 @@ The patterns (graph composition, typed state, governance gates, checkpoint-based
 
 ## Contributing
 
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 Have a use case that isn't covered? Open an issue describing the scenario — we add recipes that solve concrete production problems, not toy demos.
 
 ---

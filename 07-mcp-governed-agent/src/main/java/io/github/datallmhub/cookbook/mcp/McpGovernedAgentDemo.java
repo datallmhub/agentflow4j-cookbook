@@ -36,14 +36,13 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.mcp.McpToolUtils;
 import org.springframework.ai.mcp.SyncMcpToolCallbackProvider;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.model.tool.ToolCallingManager;
 import org.springframework.ai.model.tool.ToolExecutionResult;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.api.OllamaApi;
-import org.springframework.ai.ollama.api.OllamaOptions;
+import org.springframework.ai.ollama.api.OllamaChatOptions;
 
 /**
  * Recipe 07: a governed MCP agent.
@@ -71,7 +70,7 @@ import org.springframework.ai.ollama.api.OllamaOptions;
 public class McpGovernedAgentDemo {
 
     private static final String CLIENT_NAME = "orders";
-    private static final String REFUND_TOOL = McpToolUtils.prefixedToolName(CLIENT_NAME, "refund_order");
+    private static final String REFUND_TOOL = prefixed("refund_order");
     private static final double REFUND_LIMIT_EUR = 100.0;
     private static final Pattern TEXT_BLOCK = Pattern.compile("\"text\":\"(.*?)\"");
 
@@ -96,7 +95,10 @@ public class McpGovernedAgentDemo {
                     .name("support")
                     .chatClient(chat)
                     .systemPrompt(SYSTEM_PROMPT)
-                    .toolProviders(new SyncMcpToolCallbackProvider(mcp))
+                    .toolProviders(SyncMcpToolCallbackProvider.builder()
+                            .mcpClients(mcp)
+                            .toolNamePrefixGenerator((connection, tool) -> prefixed(tool.name()))
+                            .build())
                     .toolPolicy(ToolPolicy.when(
                             (tool, arguments) -> !REFUND_TOOL.equals(tool) || amount(arguments) <= REFUND_LIMIT_EUR,
                             "refunds above " + REFUND_LIMIT_EUR + " EUR need a human approval"))
@@ -139,7 +141,7 @@ public class McpGovernedAgentDemo {
                 .build();
         McpSyncClient client = McpClient.sync(
                         new StdioClientTransport(server, McpJsonDefaults.getMapper()))
-                .clientInfo(new McpSchema.Implementation(CLIENT_NAME, "1.0.0"))
+                .clientInfo(McpSchema.Implementation.builder(CLIENT_NAME, "1.0.0").build())
                 .requestTimeout(Duration.ofSeconds(20))
                 .build();
         client.initialize();
@@ -165,6 +167,15 @@ public class McpGovernedAgentDemo {
             return String.join(File.pathSeparator, entries);
         }
         return System.getProperty("java.class.path");
+    }
+
+    /**
+     * Spring AI exposes an MCP tool under its own name. The recipe adds the
+     * name of the server it comes from, so a policy can never confuse two
+     * servers that both have a {@code refund_order}.
+     */
+    private static String prefixed(String tool) {
+        return CLIENT_NAME + "_" + tool;
     }
 
     /** MCP tool results arrive as a JSON list of content blocks; keep the text for display. */
@@ -199,7 +210,7 @@ public class McpGovernedAgentDemo {
         private static final Map<String, Double> ORDER_TOTALS = Map.of("A-1001", 89.0, "A-1002", 640.0);
 
         @Override
-        public ChatOptions getDefaultOptions() {
+        public ChatOptions getOptions() {
             return ToolCallingChatOptions.builder().build();
         }
 
@@ -217,7 +228,7 @@ public class McpGovernedAgentDemo {
                 double amount = requested != null ? Double.parseDouble(requested) : ORDER_TOTALS.getOrDefault(orderId, 0.0);
                 calls.add(toolCall("refund_order", "{\"orderId\":\"" + orderId + "\",\"amount\":" + amount + "}"));
             }
-            ChatResponse toolRequest = new ChatResponse(List.of(new Generation(new AssistantMessage("", Map.of(), calls))));
+            ChatResponse toolRequest = new ChatResponse(List.of(new Generation(AssistantMessage.builder().content("").toolCalls(calls).build())));
             ToolExecutionResult execution = ToolCallingManager.builder().build().executeToolCalls(prompt, toolRequest);
             List<Message> history = execution.conversationHistory();
             ToolResponseMessage responses = (ToolResponseMessage) history.get(history.size() - 1);
@@ -228,7 +239,7 @@ public class McpGovernedAgentDemo {
         }
 
         private static AssistantMessage.ToolCall toolCall(String tool, String arguments) {
-            String name = McpToolUtils.prefixedToolName(CLIENT_NAME, tool);
+            String name = prefixed(tool);
             return new AssistantMessage.ToolCall("call-" + tool, "function", name, arguments);
         }
 
@@ -263,7 +274,7 @@ public class McpGovernedAgentDemo {
             OllamaApi api = OllamaApi.builder().baseUrl(baseUrl).build();
             OllamaChatModel chat = OllamaChatModel.builder()
                     .ollamaApi(api)
-                    .defaultOptions(OllamaOptions.builder().model(model).temperature(0.0).build())
+                    .options(OllamaChatOptions.builder().model(model).temperature(0.0).build())
                     .build();
             return ChatClient.builder(chat).build();
         }

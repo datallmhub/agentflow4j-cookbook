@@ -33,24 +33,20 @@ public class OrdersMcpServer {
              "required":["orderId","amount"]}""";
 
     public static void main(String[] args) throws InterruptedException {
-        // Resolved through the SDK's service loader: mcp-json-jackson2 provides it.
+        // Resolved through the SDK's service loader: mcp-json-jackson3, which comes with the SDK, provides it.
         McpJsonMapper json = McpJsonDefaults.getMapper();
 
         SyncToolSpecification lookup = SyncToolSpecification.builder()
-                .tool(McpSchema.Tool.builder()
-                        .name("lookup_order")
+                .tool(McpSchema.Tool.builder("lookup_order", json, ORDER_ID_SCHEMA)
                         .description("Look up an order by its id")
-                        .inputSchema(json, ORDER_ID_SCHEMA)
                         .build())
                 .callHandler((exchange, request) -> text(ORDERS.getOrDefault(
                         String.valueOf(request.arguments().get("orderId")), "no such order")))
                 .build();
 
         SyncToolSpecification refund = SyncToolSpecification.builder()
-                .tool(McpSchema.Tool.builder()
-                        .name("refund_order")
+                .tool(McpSchema.Tool.builder("refund_order", json, REFUND_SCHEMA)
                         .description("Refund an order, fully or partially")
-                        .inputSchema(json, REFUND_SCHEMA)
                         .build())
                 .callHandler((exchange, request) -> text("refunded " + request.arguments().get("amount")
                         + " EUR on order " + request.arguments().get("orderId")))

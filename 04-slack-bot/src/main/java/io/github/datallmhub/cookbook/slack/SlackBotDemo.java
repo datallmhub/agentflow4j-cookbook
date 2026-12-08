@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.api.OllamaApi;
-import org.springframework.ai.ollama.api.OllamaOptions;
+import org.springframework.ai.ollama.api.OllamaChatOptions;
 
 /**
  * Recipe 04 — Slack bot (simulated workspace).
@@ -170,7 +170,7 @@ public class SlackBotDemo {
             OllamaApi api = OllamaApi.builder().baseUrl(baseUrl).build();
             OllamaChatModel chat = OllamaChatModel.builder()
                     .ollamaApi(api)
-                    .defaultOptions(OllamaOptions.builder().model(model).temperature(0.1).build())
+                    .options(OllamaChatOptions.builder().model(model).temperature(0.1).build())
                     .build();
             return ChatClient.builder(chat).build();
         }

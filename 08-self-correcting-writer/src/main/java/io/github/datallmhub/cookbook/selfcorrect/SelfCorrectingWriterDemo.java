@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.api.OllamaApi;
-import org.springframework.ai.ollama.api.OllamaOptions;
+import org.springframework.ai.ollama.api.OllamaChatOptions;
 
 /**
  * Recipe 08: a self-correcting writer.
@@ -187,7 +187,7 @@ public class SelfCorrectingWriterDemo {
             OllamaApi api = OllamaApi.builder().baseUrl(baseUrl).build();
             OllamaChatModel chat = OllamaChatModel.builder()
                     .ollamaApi(api)
-                    .defaultOptions(OllamaOptions.builder().model(model).temperature(0.2).build())
+                    .options(OllamaChatOptions.builder().model(model).temperature(0.2).build())
                     .build();
             return ChatClient.builder(chat).build();
         }

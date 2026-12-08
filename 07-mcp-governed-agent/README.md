@@ -54,9 +54,9 @@ The refused refund never reaches the MCP server. The model receives the denial r
 
 | Concept | Where in the code |
 |---|---|
-| **MCP tools on an agent** | `ExecutorAgent.builder().toolProviders(new SyncMcpToolCallbackProvider(mcp))` |
+| **MCP tools on an agent** | `ExecutorAgent.builder().toolProviders(SyncMcpToolCallbackProvider.builder().mcpClients(mcp)...build())` |
 | **Tool policy on MCP calls** | `ToolPolicy.when((tool, args) -> !REFUND_TOOL.equals(tool) \|\| amount(args) <= 100, ...)` |
-| **Prefixed tool names** | Spring AI exposes `refund_order` from client `orders` as `orders_refund_order`; policies use that name (`McpToolUtils.prefixedToolName`) |
+| **Prefixed tool names** | A `toolNamePrefixGenerator` on the provider exposes `refund_order` from the `orders` server as `orders_refund_order`; policies use that name |
 | **Audit trail** | Every call, allowed or refused, is a `ToolCallRecord` in `AgentResult.toolCalls()` |
 | **Lifecycle hook** | `AgentListener.onToolCall` prints each call as it is recorded |
 | **Real MCP transport** | `StdioClientTransport` launching `OrdersMcpServer` built with the MCP Java SDK |

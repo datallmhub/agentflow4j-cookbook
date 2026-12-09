@@ -23,6 +23,7 @@ jobs:
         java: ['17', '21']
     env:
       OLLAMA_HOST: http://127.0.0.1:1
+      HN_OFFLINE: 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
@@ -31,7 +32,7 @@ jobs:
           java-version: ${{ matrix.java }}
           cache: maven
       - name: Build every recipe
-        run: mvn -B -DskipTests install
+        run: mvn -B install
       - name: Run self-contained recipes in stub mode
         shell: bash
         run: |
@@ -47,13 +48,6 @@ jobs:
           PYMODULES
           )
           while IFS= read -r module; do
-            # Recipe 03 calls the public Hacker News API even without Ollama.
-            # It is compiled by the reactor build, but external-service availability
-            # must not decide whether these self-contained smoke runs pass.
-            if [[ "$module" == "03-web-research-agent" ]]; then
-              echo "Compile-only: $module (requires Hacker News)"
-              continue
-            fi
             echo "::group::Run $module"
             timeout 120s mvn -B -pl "$module" exec:java
             echo "::endgroup::"

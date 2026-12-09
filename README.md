@@ -124,7 +124,12 @@ agentflow4j-cookbook/
 ├── 03-web-research-agent/
 ├── 04-slack-bot/
 ├── 05-batch-document-processor/
-└── 06-cost-aware-routing/
+├── 06-cost-aware-routing/
+├── 07-mcp-governed-agent/
+├── 08-self-correcting-writer/
+├── 09-llm-as-a-judge/
+├── 10-parallel-research-squad/
+└── 11-governed-openhands/
 ```
 
 ---

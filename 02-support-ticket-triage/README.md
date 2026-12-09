@@ -69,4 +69,5 @@ For a deeper governance setup with `BudgetPolicy` + `ToolPolicy` + `ApprovalGate
 ## Files
 
 - [`TriageDemo.java`](src/main/java/io/github/datallmhub/cookbook/triage/TriageDemo.java)
+- [`TriageDemoTest.java`](src/test/java/io/github/datallmhub/cookbook/triage/TriageDemoTest.java) — smoke test, no Ollama required
 - [`pom.xml`](pom.xml)

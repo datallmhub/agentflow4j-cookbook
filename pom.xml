@@ -107,6 +107,11 @@
                 <artifactId>agentflow4j-openhands</artifactId>
                 <version>${agentflow4j.version}</version>
             </dependency>
+            <dependency>
+                <groupId>io.github.datallmhub</groupId>
+                <artifactId>agentflow4j-test</artifactId>
+                <version>${agentflow4j.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 

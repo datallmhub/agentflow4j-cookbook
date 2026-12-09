@@ -34,6 +34,16 @@ public class TriageDemo {
     static final StateKey<String>   DRAFT         = StateKey.of("ticket.draft",    String.class);
     static final StateKey<Boolean>  POLICY_PASSED = StateKey.of("policy.passed",   Boolean.class);
 
+    /**
+     * What each specialist hands to the content policy. The policy only reads
+     * this text, so it is the one input that decides whether a reply is sent or
+     * escalated — the smoke test passes its own text here to drive both paths.
+     */
+    static final Map<Category, String> DEFAULT_DRAFTS = Map.of(
+            Category.REFUND,    "Apologise for the duplicate charge and promise a refund within 5 business days.",
+            Category.BILLING,   "Confirm the billing detail update and reassure the customer.",
+            Category.TECHNICAL, "Suggest a troubleshooting step and promise escalation if it fails.");
+
     public static void main(String[] args) {
         ChatClient chat = localOllamaClientOrNull();
         AgentGraph graph = buildGraph(chat);
@@ -55,10 +65,21 @@ public class TriageDemo {
     }
 
     public static AgentGraph buildGraph(@Nullable ChatClient chat) {
+        return graphBuilder(chat, DEFAULT_DRAFTS).build();
+    }
+
+    /**
+     * Builds the recipe graph without building it, so the smoke test can attach a
+     * listener through {@code TestGraph.trace} and assert which nodes ran.
+     *
+     * @param chat   the live chat client, or {@code null} to use the keyword stub
+     * @param drafts draft text per category, handed to the content policy
+     */
+    static AgentGraph.Builder graphBuilder(@Nullable ChatClient chat, Map<Category, String> drafts) {
         Agent triage    = chat != null ? llmTriage(chat) : stubTriage();
-        Agent refund    = drafter("refund",    "Apologise for the duplicate charge and promise a refund within 5 business days.");
-        Agent billing   = drafter("billing",   "Confirm the billing detail update and reassure the customer.");
-        Agent technical = drafter("technical", "Suggest a troubleshooting step and promise escalation if it fails.");
+        Agent refund    = drafter("refund",    drafts.get(Category.REFUND));
+        Agent billing   = drafter("billing",   drafts.get(Category.BILLING));
+        Agent technical = drafter("technical", drafts.get(Category.TECHNICAL));
 
         Agent policy = ctx -> {
             String draft = ctx.get(DRAFT);
@@ -94,8 +115,7 @@ public class TriageDemo {
                 .addEdge("refund",    "policy")
                 .addEdge("billing",   "policy")
                 .addEdge("technical", "policy")
-                .addEdge("policy",    "reply")
-                .build();
+                .addEdge("policy",    "reply");
     }
 
     private static Agent llmTriage(ChatClient chat) {

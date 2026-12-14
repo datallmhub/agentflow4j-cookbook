@@ -1,0 +1,42 @@
+
+name: Recipe proposal
+description: Propose a new AgentFlow4J cookbook recipe.
+title: "[Recipe]: "
+labels: ["new-recipe"]
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for proposing a new recipe!
+        Please describe the production problem and what the recipe would demonstrate.
+
+  - type: textarea
+    id: production-problem
+    attributes:
+      label: Production problem
+      description: What real-world production problem would this recipe solve?
+      placeholder: Describe the problem and its context.
+    validations:
+      required: true
+
+  - type: textarea
+    id: af4j-features
+    attributes:
+      label: AF4J features
+      description: Which AgentFlow4J features would this recipe demonstrate?
+      placeholder: List the APIs, components, or capabilities involved.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: offline-stub-mode
+    attributes:
+      label: Can it run offline in stub mode?
+      description: Can the recipe run without an external LLM provider?
+      options:
+        - "Yes"
+        - "No"
+        - "Not sure"
+    validations:
+      required: true

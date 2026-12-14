@@ -1,0 +1,66 @@
+
+name: Bug in a recipe
+description: Report a problem with an existing cookbook recipe.
+title: "[Bug]: "
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug!
+        Please provide enough information to reproduce the problem.
+
+  - type: input
+    id: recipe
+    attributes:
+      label: Recipe
+      description: Which cookbook recipe has the problem?
+      placeholder: e.g. 01-rag-agent
+    validations:
+      required: true
+
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      description: What command did you run?
+      placeholder: Paste the command used to run the recipe.
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead?
+    validations:
+      required: true
+
+  - type: input
+    id: java-version
+    attributes:
+      label: Java version
+      description: Which Java version are you using?
+      placeholder: e.g. Java 21
+    validations:
+      required: true
+
+  - type: dropdown
+    id: ollama
+    attributes:
+      label: Ollama
+      description: Are you running the recipe with Ollama?
+      options:
+        - "With Ollama"
+        - "Without Ollama"
+    validations:
+      required: true

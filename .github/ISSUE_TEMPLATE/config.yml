@@ -1,0 +1,11 @@
+
+blank_issues_enabled: false
+
+contact_links:
+  - name: AgentFlow4J framework bug
+    url: https://github.com/datallmhub/agentflow4j/issues
+    about: Report bugs related to the AgentFlow4J framework.
+
+  - name: AgentFlow4J framework question
+    url: https://github.com/datallmhub/agentflow4j/issues
+    about: Ask questions about the AgentFlow4J framework.
